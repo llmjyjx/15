@@ -849,3 +849,12 @@ html.dark-theme .work-card p{color:#aaa;}
 .detail-breadcrumb{display:flex;align-items:center;gap:0;}
 .detail-breadcrumb-link{color:inherit;text-decoration:none;cursor:pointer;}
 .detail-breadcrumb-link:hover{text-decoration:underline;}
+
+/* 首页半透明底图：用最新作品图铺底，不影响轮播/文字等其它部分 */
+body.home::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:var(--home-bg,none);background-size:cover;background-position:center;
+  opacity:.12;
+}
+body.home>*{position:relative;z-index:1}
+html.dark-theme body.home::before{opacity:.08}

@@ -1,6 +1,6 @@
 let slides=[],idx=0,timer;
 async function load(){
-  const [s,r]=await Promise.all([apiFetch('api/site').then(x=>x.json()),apiFetch('api/home/random').then(x=>x.json())]);
+  const [s,r]=await Promise.all([apiFetch('api/site').then(x=>x.json()),apiFetch('api/works?page=1&size=5').then(x=>x.json())]);
   const artist=(s.artist_name||'').trim();
   artistName.textContent=artist;
   artistName.hidden=!artist;
@@ -18,14 +18,21 @@ async function load(){
     avatar.alt='';
     avatar.hidden=true;
   }
-  slides=r.filter(x=>(x.main_image||'').trim());
+  const works=Array.isArray(r?.items)?r.items:[];
+  slides=works.filter(x=>(x.main_image||'').trim());
+  applyBg(works);
   const hero=document.querySelector('.hero');
   if(hero) hero.hidden=!slides.length;
   render();
-  if(slides.length) timer=setInterval(next,4500)
+  if(slides.length) timer=setInterval(next,60000)
 }
 function render(){slidesEl.innerHTML=slides.map((x,i)=>`<a class=\"hero-slide ${i===idx?'active':''}\" href=\"detail.html?id=${x.id}\"><img src=\"${resolveAssetUrl(x.main_image)}\" alt=\"${x.name||''}\"></a>`).join('');caption.textContent=slides[idx]?.name||''}
 function next(){if(!slides.length)return;idx=(idx+1)%slides.length;render()}
 function prev(){if(!slides.length)return;idx=(idx-1+slides.length)%slides.length;render()}
+function applyBg(works){
+  const latest=(works||[]).find(x=>(x.main_image||'').trim());
+  if(!latest)return;
+  document.documentElement.style.setProperty('--home-bg','url("'+resolveAssetUrl(latest.main_image)+'")');
+}
 const slidesEl=document.getElementById('slides'),caption=document.getElementById('caption');
 document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;load();
